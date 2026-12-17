@@ -16,8 +16,9 @@ var STATUS = ['جديد', 'اتكلمنا', 'ماردش', 'عرض متحدد', '
 // Form fields per page: [column title, payload key]
 var PAGES = {
   'mba-healthcare': { tab: 'الصحة mba-healthcare', fields: [['التخصص', 'specialty'], ['المنصب الحالي', 'current_position'], ['أنسب وقت', 'best_time']] },
-  'mba-saudi': { tab: 'السعودية mba-saudi', fields: [['المسمى الوظيفي', 'job_title'], ['سنوات الخبرة', 'experience_years']] }
+  'mba-saudi': { tab: 'السعودية mba-saudi', fields: [['المسمى الوظيفي', 'job_title'], ['سنوات الخبرة', 'experience_years', 'experience']] }
 };
+PAGES['ig-mba-saudi'] = PAGES['mba-saudi']; // the same Saudi page, deployed under this name
 var BEST_TIME = { morning: 'صباحًا', evening: 'مساءً' };
 
 function doPost(e) {
@@ -48,6 +49,7 @@ function doPost(e) {
     ];
     conf.fields.forEach(function (f) {
       var v = d[f[1]];
+      if ((v === undefined || v === null || v === '') && f[2]) v = d[f[2]];
       if (f[1] === 'best_time') v = BEST_TIME[v] || v;
       row.push(clean_(v, 150));
     });
