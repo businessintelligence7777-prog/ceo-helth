@@ -155,7 +155,8 @@ a{color:#1b3563}a:hover{color:#0d152a}
   var SHEET_URL = '';
   var F3 = 'job_title', F4 = 'experience_years';
 
-  var P = 'su_';
+  // Every key is per page, so pages on the same domain never share or mix stored data.
+  var P = 'su_' + PAGE + '_';
   var form = document.getElementById('lead-form');
 
   // ---- storage (never throws: private mode / blocked storage) ----

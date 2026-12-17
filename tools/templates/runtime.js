@@ -12,7 +12,8 @@
   var SHEET_URL = '__SHEET_URL__';
   var F3 = '__F3__', F4 = '__F4__';
 
-  var P = 'su_';
+  // Every key is per page, so pages on the same domain never share or mix stored data.
+  var P = 'su_' + PAGE + '_';
   var form = document.getElementById('lead-form');
 
   // ---- storage (never throws: private mode / blocked storage) ----
