@@ -1,9 +1,10 @@
-// lead: receives one lead from a landing page and stores it in public.leads.
+// ceo-health-lead: receives one lead from the ceo-health pages (mba-healthcare, mba-saudi)
+// and stores it in public.ceo_health_leads. Not used by any other landing page.
 // - accepts JSON, application/x-www-form-urlencoded and multipart/form-data
 // - CORS open (the page calls it from the browser)
 // - upsert on lead_id with ignoreDuplicates: the same lead twice = 200, nothing written the second time
 // - 400 when name or phone is missing
-// Page-specific fields: specialty, experience / experience_years, current_position, job_title, best_time.
+// Page-specific fields: specialty, current_position, best_time (healthcare); job_title, experience_years (saudi).
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const CORS = {
@@ -110,10 +111,10 @@ Deno.serve(async (req) => {
     phone,
     country_code: txt(b.country_code, 8),
     specialty: txt(b.specialty, 100),
-    experience: txt(b.experience ?? b.experience_years, 100),
     current_position: txt(b.current_position, 150),
     job_title: txt(b.job_title, 150),
     best_time: txt(b.best_time, 20),
+    experience_years: txt(b.experience_years, 100),
     consent: bool(b.consent),
     utm: txt(b.utm, 1000),
     utm_source: pick("utm_source"),
@@ -134,7 +135,7 @@ Deno.serve(async (req) => {
   };
 
   const { data, error } = await db
-    .from("leads")
+    .from("ceo_health_leads")
     .upsert(row, { onConflict: "lead_id", ignoreDuplicates: true })
     .select("lead_id");
   if (error) {

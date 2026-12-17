@@ -6,6 +6,8 @@
   "whatsapp_number": "",
   "sheet_url": "",
   "functions_url": "https://fnbwesooeaolqdnfmlzv.supabase.co/functions/v1",
+  "lead_function": "ceo-health-lead",
+  "track_function": "ceo-health-track",
   "tracking": { "ga4": "", "meta": "", "snap": "", "clarity": "", "tiktok": "" },
   "pages": {
     "mba-healthcare": {

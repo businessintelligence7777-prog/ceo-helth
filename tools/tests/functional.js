@@ -24,7 +24,7 @@ const stub = () => {
   await page.click('#lead-form button[type=submit]');
   const errs = await page.$$eval('#lead-form [data-err]:not([hidden])', (els) => els.map((e) => e.getAttribute('data-err')));
   log('1 empty submit: visible errors', errs);
-  log('1 empty submit: POSTs to /lead', String(posts.filter((p) => p.url.endsWith('/lead')).length));
+  log('1 empty submit: POSTs to /lead', String(posts.filter((p) => p.url.endsWith('/ceo-health-lead')).length));
 
   // 2. Saudi number rule
   const rule = await page.evaluate(() => {
@@ -36,7 +36,7 @@ const stub = () => {
     p.value = ''; return out;
   });
   log('2 +966 rule', rule);
-  log('2 POSTs to /lead so far', String(posts.filter((p) => p.url.endsWith('/lead')).length));
+  log('2 POSTs to /lead so far', String(posts.filter((p) => p.url.endsWith('/ceo-health-lead')).length));
 
   // 3. valid submit
   await page.fill('#name', 'اختبار QA');
@@ -48,7 +48,7 @@ const stub = () => {
   await page.click('#lead-form button[type=submit]');
   await page.waitForSelector('[data-when="sent"]:not([hidden])', { timeout: 30000 });
   await page.waitForTimeout(1500);
-  const leadPosts = posts.filter((p) => p.url.endsWith('/lead'));
+  const leadPosts = posts.filter((p) => p.url.endsWith('/ceo-health-lead'));
   log('3 POSTs to /lead', String(leadPosts.length));
   const body = JSON.parse(leadPosts[0].body);
   log('3 lead url has no data', String(!/name|phone/.test(leadPosts[0].url)));
@@ -68,7 +68,7 @@ const stub = () => {
   await page.check('input[name=consent]');
   await page.click('#lead-form button[type=submit]');
   await page.waitForSelector('[data-when="sent"]:not([hidden])', { timeout: 30000 });
-  const body2 = JSON.parse(posts.filter((p) => p.url.endsWith('/lead')).pop().body);
+  const body2 = JSON.parse(posts.filter((p) => p.url.endsWith('/ceo-health-lead')).pop().body);
   log('4 resubmit same lead_id', String(body2.lead_id === body.lead_id));
   const calls2 = await page.evaluate(() => window.__calls);
   log('4 Lead fired again', String(calls2.some((c) => c[1] === 'track' && c[2] === 'Lead')));

@@ -97,8 +97,8 @@ def build(name, page, cfg):
     js = (
         read("tools/templates/runtime.js")
         .replace("__PAGE__", name)
-        .replace("__LEAD_ENDPOINT__", fn + "/lead")
-        .replace("__TRACK_ENDPOINT__", fn + "/track")
+        .replace("__LEAD_ENDPOINT__", fn + "/" + cfg["lead_function"])
+        .replace("__TRACK_ENDPOINT__", fn + "/" + cfg["track_function"])
         .replace("__SHEET_URL__", cfg.get("sheet_url", "").strip())
         .replace("__F3__", page["f3"])
         .replace("__F4__", page["f4"])

@@ -4,9 +4,9 @@
   // The form validation, messages and thank-you state are the approved originals.
   // ---------------------------------------------------------------------------
   var PAGE = '__PAGE__';
-  // [IG] Lead endpoint: Supabase Edge Function "lead" (writes to the leads table).
+  // [IG] Lead endpoint: Supabase Edge Function "ceo-health-lead" (writes to ceo_health_leads only).
   var LEAD_ENDPOINT = '__LEAD_ENDPOINT__';
-  // Behaviour events: Supabase Edge Function "track".
+  // Behaviour events: Supabase Edge Function "ceo-health-track" (writes to ceo_health_events only).
   var TRACK_ENDPOINT = '__TRACK_ENDPOINT__';
   // Google Sheet for sales: Apps Script Web app URL. Empty = the sheet is skipped.
   var SHEET_URL = '__SHEET_URL__';

@@ -1,9 +1,9 @@
-// track: receives a batch of behaviour events from a landing page and stores them in public.events.
+// ceo-health-track: receives behaviour events from the ceo-health pages and stores them in
+// public.ceo_health_events. Not used by any other landing page.
 // Body: { ctx: {...visitor and attribution...}, events: [{ event, detail?, value?, seconds?, lead_id? }] }
 // - known events only, at most 60 per request
 // - is_bot from navigator.webdriver (ctx.wd) or the User-Agent
 // - accepts text/plain (sendBeacon) and application/json
-// (Deployed as-is; unchanged by the IG pages work. Copy kept here for the record.)
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const CORS = {
@@ -106,7 +106,7 @@ Deno.serve(async (req) => {
     });
   }
   if (rows.length) {
-    const { error } = await db.from("events").insert(rows);
+    const { error } = await db.from("ceo_health_events").insert(rows);
     if (error) {
       console.error("events insert failed", error.message);
       return reply(500, { ok: false, error: "could not save" });

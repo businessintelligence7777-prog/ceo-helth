@@ -1,5 +1,5 @@
 /**
- * Innovation Gate landing pages -> Google Sheet for sales.
+ * Innovation Gate ceo-health pages (mba-healthcare, mba-saudi) -> Google Sheet for sales.
  * Paste this whole file into Extensions > Apps Script of the ONE sales sheet, then
  * Deploy > New deployment > Web app (Execute as: Me, Who has access: Anyone).
  *
@@ -16,10 +16,8 @@ var STATUS = ['جديد', 'اتكلمنا', 'ماردش', 'عرض متحدد', '
 // Form fields per page: [column title, payload key]
 var PAGES = {
   'mba-healthcare': { tab: 'الصحة mba-healthcare', fields: [['التخصص', 'specialty'], ['المنصب الحالي', 'current_position'], ['أنسب وقت', 'best_time']] },
-  'mba-saudi': { tab: 'السعودية mba-saudi', fields: [['المسمى الوظيفي', 'job_title'], ['سنوات الخبرة', 'experience_years', 'experience']] }
+  'mba-saudi': { tab: 'السعودية mba-saudi', fields: [['المسمى الوظيفي', 'job_title'], ['سنوات الخبرة', 'experience_years']] }
 };
-// ig-mba-saudi is a separate deployment: its own tab, same columns as mba-saudi.
-PAGES['ig-mba-saudi'] = { tab: 'السعودية ig-mba-saudi', fields: PAGES['mba-saudi'].fields };
 var BEST_TIME = { morning: 'صباحًا', evening: 'مساءً' };
 
 function doPost(e) {
@@ -30,7 +28,9 @@ function doPost(e) {
     var phone = String(d.phone || '').replace(/\D/g, '').slice(0, 20);
     if (!name || !phone) return json_({ ok: false, rejected: true, error: 'name and phone are required' });
     var leadId = /^[0-9a-f-]{36}$/i.test(String(d.lead_id || '')) ? String(d.lead_id).toLowerCase() : Utilities.getUuid();
-    var conf = PAGES[d.page] || { tab: 'صفحات أخرى', fields: [['الصفحة', 'page'], ['التخصص', 'specialty'], ['الخبرة', 'experience']] };
+    var conf = PAGES[d.page];
+    // This sheet takes leads from the ceo-health pages only; any other page is refused.
+    if (!conf) return json_({ ok: false, rejected: true, error: 'unknown page' });
 
     lock.waitLock(20000);
     var sh = tab_(conf);

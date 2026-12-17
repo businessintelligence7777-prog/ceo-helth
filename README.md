@@ -35,9 +35,21 @@ curl -s https://<الدومين>/ar/mba-healthcare/ | sha256sum
 | `tools/build.py` + `tools/config.json` | بيبني الصفحات من `source/` |
 | `tools/templates/` | سكريبت الفورم والتتبع، وسكريبت أدوات الإعلانات |
 | `tools/tests/` | اختبارات الشكل والفورم والتتبع |
-| `supabase/` | الـ Migration وكود الـ Edge Functions (lead / track / report) |
+| `supabase/` | الـ Migrations وكود الـ Edge Functions بتاعة الصفحات دي بس (`ceo-health-lead` / `ceo-health-track` / `ceo-health-report`) |
 | `sheet/` | كود Google Sheet وخطوات تركيبه |
 | `dashboard/` | صفحة التقارير (بتشتغل بكلمة سر) |
+
+## قاعدة البيانات: إيه اللي بتاعنا
+
+مشروع Supabase (`fnbwesooeaolqdnfmlzv`) فيه صفحات هبوط تانية. الصفحات اللي في الريبو ده بتستخدم حاجاتها هي بس، وكلها بتبدأ بـ `ceo_health` أو `ceo-health`:
+
+- الجداول: `ceo_health_leads` و `ceo_health_events`
+- التقارير (Views): `ceo_health_report_daily` و `_sources` و `_sections` و `_leads` و `_form_abandon`
+- الدوال: `ceo_health_source` و `ceo_health_whatsapp`
+- الـ Edge Functions: `ceo-health-lead` و `ceo-health-track` و `ceo-health-report`
+- كلمة سر التقارير: الـ Secret اللي اسمه `CEO_HEALTH_REPORT_PASSWORD`
+
+أي حاجة تانية في المشروع (`leads`، `events`، `report_*`، `lp_*`، `lead`، `track`، `report`) بتاعة صفحات تانية، وممنوع نلمسها.
 
 ## لما IG تبعت بيانات ناقصة
 
@@ -76,4 +88,4 @@ node tools/tests/functional.js http://localhost:8765/site/ar/mba-healthcare/
 python3 -I tools/tests/source_checks.py site/ar/mba-healthcare/index.html staging/ar/mba-saudi/index.html
 ```
 
-اختبار الفورم بيكتب طلبات تجريبية في قاعدة البيانات الحقيقية (متعلّمة إنها بوت). امسحها بعد الاختبار.
+اختبار الفورم بيكتب طلبات تجريبية في قاعدة البيانات الحقيقية (متعلّمة إنها بوت). امسحها بعد الاختبار من الجدولين `ceo_health_leads` و `ceo_health_events` بس.

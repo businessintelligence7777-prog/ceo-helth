@@ -147,10 +147,10 @@ a{color:#1b3563}a:hover{color:#0d152a}
   // The form validation, messages and thank-you state are the approved originals.
   // ---------------------------------------------------------------------------
   var PAGE = 'mba-saudi';
-  // [IG] Lead endpoint: Supabase Edge Function "lead" (writes to the leads table).
-  var LEAD_ENDPOINT = 'https://fnbwesooeaolqdnfmlzv.supabase.co/functions/v1/lead';
-  // Behaviour events: Supabase Edge Function "track".
-  var TRACK_ENDPOINT = 'https://fnbwesooeaolqdnfmlzv.supabase.co/functions/v1/track';
+  // [IG] Lead endpoint: Supabase Edge Function "ceo-health-lead" (writes to ceo_health_leads only).
+  var LEAD_ENDPOINT = 'https://fnbwesooeaolqdnfmlzv.supabase.co/functions/v1/ceo-health-lead';
+  // Behaviour events: Supabase Edge Function "ceo-health-track" (writes to ceo_health_events only).
+  var TRACK_ENDPOINT = 'https://fnbwesooeaolqdnfmlzv.supabase.co/functions/v1/ceo-health-track';
   // Google Sheet for sales: Apps Script Web app URL. Empty = the sheet is skipped.
   var SHEET_URL = '';
   var F3 = 'job_title', F4 = 'experience_years';

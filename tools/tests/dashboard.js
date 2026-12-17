@@ -11,7 +11,7 @@ const mock = { ok: true, from: '2026-12-11', days: 7, page: null, pages: ['mba-h
   for (const w of [390, 1280]) {
     const p = await (await b.newContext({ viewport: { width: w, height: 900 } })).newPage();
     const errors = []; p.on('pageerror', (e) => errors.push(e.message));
-    await p.route(/functions\/v1\/report/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(mock) }));
+    await p.route(/functions\/v1\/ceo-health-report/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(mock) }));
     await p.goto(process.argv[2]);
     await p.fill('#pw', 'x'); await p.click('button[type=submit]');
     await p.waitForSelector('.tiles');

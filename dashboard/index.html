@@ -49,7 +49,7 @@ td.n,th.n{text-align:left}
 <main id="out"><p class="msg">اكتب كلمة السر واضغط «اعرض». كل الأوقات بتوقيت القاهرة، ومن غير البوتات.</p></main>
 <script>
 (function () {
-  var REPORT_URL = 'https://fnbwesooeaolqdnfmlzv.supabase.co/functions/v1/report';
+  var REPORT_URL = 'https://fnbwesooeaolqdnfmlzv.supabase.co/functions/v1/ceo-health-report';
   var SECTION_NAMES = { hero: 'الهيرو والفورم', situations: 'مواقف تعرفها / هل هذا أنت', problem: 'المشكلة', curriculum: 'اللي هتتعلمه', objection: 'الاعتراض الأكبر', fit: 'مصمم لمن هو على رأس عمله', program: 'البرنامج باختصار', steps: 'كيف تبدأ', faq: 'الأسئلة الشائعة', 'final-cta': 'الدعوة الأخيرة', footer: 'الفوتر' };
   var BEST = { morning: 'صباحًا', evening: 'مساءً' };
   var $ = function (id) { return document.getElementById(id); };
@@ -94,7 +94,7 @@ td.n,th.n{text-align:left}
 
     var L = d.leads || [];
     h += '<section><h2>الطلبات (' + L.length + ')</h2>' + (L.length ? '<div class="cards">' + L.map(function (l) {
-      var fields = [l.specialty, l.current_position, l.job_title, l.experience ? 'خبرة: ' + l.experience : '', BEST[l.best_time] || l.best_time].filter(Boolean).map(esc).join(' · ');
+      var fields = [l.specialty, l.current_position, l.job_title, l.experience_years ? 'خبرة: ' + l.experience_years : '', BEST[l.best_time] || l.best_time].filter(Boolean).map(esc).join(' · ');
       return '<div class="card"><b>' + esc(l.name) + '</b><div class="meta">' + esc(l.created_cairo) + ' · ' + esc(l.page) + '</div>' +
         '<div>' + fields + '</div><div class="meta" dir="ltr" style="text-align:right">' + esc((l.country_code || '') + ' ' + l.phone) + '</div>' +
         '<div class="meta">جه من: ' + esc(l.source) + (l.utm_campaign ? ' · ' + esc(l.utm_campaign) : '') + (l.utm_content ? ' · ' + esc(l.utm_content) : '') + ' · زيارة رقم ' + esc(l.visit_no || 1) + '</div>' +
@@ -114,7 +114,7 @@ td.n,th.n{text-align:left}
       .then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); })
       .then(function (x) {
         if (x.s === 401) throw new Error('كلمة السر غلط.');
-        if (x.s === 503) throw new Error('كلمة سر التقارير لسه متحطتش في Supabase (REPORT_PASSWORD).');
+        if (x.s === 503) throw new Error('كلمة سر التقارير لسه متحطتش في Supabase (CEO_HEALTH_REPORT_PASSWORD).');
         if (!x.j.ok) throw new Error('حصلت مشكلة في السيرفر.');
         render(x.j);
       })
