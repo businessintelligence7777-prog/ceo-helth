@@ -18,7 +18,8 @@ var PAGES = {
   'mba-healthcare': { tab: 'الصحة mba-healthcare', fields: [['التخصص', 'specialty'], ['المنصب الحالي', 'current_position'], ['أنسب وقت', 'best_time']] },
   'mba-saudi': { tab: 'السعودية mba-saudi', fields: [['المسمى الوظيفي', 'job_title'], ['سنوات الخبرة', 'experience_years', 'experience']] }
 };
-PAGES['ig-mba-saudi'] = PAGES['mba-saudi']; // the same Saudi page, deployed under this name
+// ig-mba-saudi is a separate deployment: its own tab, same columns as mba-saudi.
+PAGES['ig-mba-saudi'] = { tab: 'السعودية ig-mba-saudi', fields: PAGES['mba-saudi'].fields };
 var BEST_TIME = { morning: 'صباحًا', evening: 'مساءً' };
 
 function doPost(e) {
