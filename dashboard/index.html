@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>تقارير صفحات الهبوط</title>
+<style>
+:root{--navy:#1b3563;--deep:#0d152a;--tint:#f3f5f8;--line:#dbe1e7;--muted:#5a6b85;--err:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--tint);color:var(--navy);font:15px/1.6 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+header{background:var(--deep);color:#fff;padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+header h1{margin:0;font-size:18px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+select,input,button{font:inherit;min-height:40px;border-radius:10px;border:1px solid #68778f;padding:6px 12px;background:#fff;color:var(--navy)}
+button{background:#c9a04d;border:0;color:var(--deep);font-weight:700;cursor:pointer}
+:focus-visible{outline:2px solid #c9a04d;outline-offset:2px}
+main{max-width:1200px;margin:0 auto;padding:20px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+.tile{background:#fff;border-radius:14px;padding:14px 16px}
+.tile .k{font-size:13px;color:var(--muted)}
+.tile .v{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}
+section{background:#fff;border-radius:14px;padding:16px;margin-bottom:18px;overflow-x:auto}
+h2{margin:0 0 10px;font-size:17px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-size:13px;color:var(--muted);font-weight:600}
+td.n,th.n{text-align:left}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.card b{font-size:16px}
+.card .meta{font-size:13px;color:var(--muted)}
+.card a{display:inline-block;margin-top:8px;background:var(--navy);color:#fff;text-decoration:none;border-radius:999px;padding:6px 16px;font-weight:700}
+.msg{padding:14px;border-radius:12px;background:#fff}
+.err{color:var(--err)}
+.empty{color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <h1>تقارير صفحات الهبوط</h1>
+  <form id="f" class="bar">
+    <label>الصفحة <select id="page"><option value="">كل الصفحات</option></select></label>
+    <label>الفترة <select id="days"><option value="1">النهارده</option><option value="7" selected>آخر 7 أيام</option><option value="30">آخر 30 يوم</option><option value="90">آخر 90 يوم</option></select></label>
+    <input id="pw" type="password" placeholder="كلمة السر" aria-label="كلمة السر" autocomplete="current-password">
+    <button type="submit">اعرض</button>
+  </form>
+</header>
+<main id="out"><p class="msg">اكتب كلمة السر واضغط «اعرض». كل الأوقات بتوقيت القاهرة، ومن غير البوتات.</p></main>
+<script>
+(function () {
+  var REPORT_URL = 'https://fnbwesooeaolqdnfmlzv.supabase.co/functions/v1/report';
+  var SECTION_NAMES = { hero: 'الهيرو والفورم', situations: 'مواقف تعرفها / هل هذا أنت', problem: 'المشكلة', curriculum: 'اللي هتتعلمه', objection: 'الاعتراض الأكبر', fit: 'مصمم لمن هو على رأس عمله', program: 'البرنامج باختصار', steps: 'كيف تبدأ', faq: 'الأسئلة الشائعة', 'final-cta': 'الدعوة الأخيرة', footer: 'الفوتر' };
+  var BEST = { morning: 'صباحًا', evening: 'مساءً' };
+  var $ = function (id) { return document.getElementById(id); };
+  var pw = $('pw'); pw.value = sessionStorage.getItem('rp') || '';
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function num(n) { return Number(n || 0).toLocaleString('en-US'); }
+  function pct(a, b) { return b ? (100 * a / b).toFixed(1) + '%' : '—'; }
+  function table(head, rows, numericFrom) {
+    if (!rows.length) return '<p class="empty">مفيش بيانات في الفترة دي.</p>';
+    return '<table><thead><tr>' + head.map(function (h, i) { return '<th' + (i >= numericFrom ? ' class="n"' : '') + '>' + h + '</th>'; }).join('') +
+      '</tr></thead><tbody>' + rows.map(function (r) { return '<tr>' + r.map(function (c, i) { return '<td' + (i >= numericFrom ? ' class="n"' : '') + '>' + c + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>';
+  }
+  function sum(rows, k) { return rows.reduce(function (s, r) { return s + Number(r[k] || 0); }, 0); }
+  function group(rows, keyFn, cols) {
+    var m = {};
+    rows.forEach(function (r) { var k = keyFn(r); var g = m[k] || (m[k] = { key: k }); cols.forEach(function (c) { g[c] = (g[c] || 0) + Number(r[c] || 0); }); });
+    return Object.keys(m).map(function (k) { return m[k]; });
+  }
+  function render(d) {
+    var sel = $('page'), cur = sel.value;
+    sel.innerHTML = '<option value="">كل الصفحات</option>' + d.pages.map(function (p) { return '<option' + (p === cur ? ' selected' : '') + '>' + esc(p) + '</option>'; }).join('');
+    var daily = d.daily || [], sessions = sum(daily, 'sessions'), leads = sum(daily, 'leads');
+    var engaged = sum(daily.map(function (r) { return { s: Number(r.avg_engaged_seconds || 0) * Number(r.sessions || 0) }; }), 's');
+    var h = '<div class="tiles">' + [
+      ['الزوار (حسب اليوم)', num(sum(daily, 'visitors'))], ['الزيارات', num(sessions)], ['الطلبات', num(leads)],
+      ['التحويل', pct(leads, sessions)], ['بدأوا الفورم', num(sum(daily, 'form_starts'))],
+      ['متوسط وقت القراءة', sessions ? Math.round(engaged / sessions) + ' ث' : '—'], ['ضغطات واتساب', num(sum(daily, 'whatsapp_clicks'))]
+    ].map(function (t) { return '<div class="tile"><div class="k">' + t[0] + '</div><div class="v">' + t[1] + '</div></div>'; }).join('') + '</div>';
+
+    h += '<section><h2>يوم بيوم</h2>' + table(['اليوم', 'الصفحة', 'زوار', 'زيارات', 'بدأوا الفورم', 'ضغطات الزرار', 'واتساب', 'طلبات', 'التحويل'],
+      daily.map(function (r) { return [esc(r.day), esc(r.page), num(r.visitors), num(r.sessions), num(r.form_starts), num(r.cta_clicks), num(r.whatsapp_clicks), num(r.leads), r.conversion_pct == null ? '—' : r.conversion_pct + '%']; }), 2) + '</section>';
+
+    var src = group(d.sources || [], function (r) { return [r.source, r.medium, r.campaign].join('|'); }, ['sessions', 'leads'])
+      .sort(function (a, b) { return b.sessions - a.sessions; });
+    h += '<section><h2>المصادر</h2>' + table(['المصدر', 'النوع', 'الحملة', 'زيارات', 'طلبات', 'التحويل'],
+      src.map(function (g) { var k = g.key.split('|'); return [esc(k[0]), esc(k[1]), esc(k[2]), num(g.sessions), num(g.leads), pct(g.leads, g.sessions)]; }), 3) + '</section>';
+
+    var sec = group(d.sections || [], function (r) { return r.section; }, ['sessions', 'total_seconds'])
+      .sort(function (a, b) { return b.sessions - a.sessions; });
+    h += '<section><h2>الأقسام</h2>' + table(['القسم', 'زيارات شافته', 'من الزيارات', 'متوسط الوقت فيه'],
+      sec.map(function (g) { return [esc(SECTION_NAMES[g.key] || g.key), num(g.sessions), pct(g.sessions, sessions), g.sessions ? Math.round(g.total_seconds / g.sessions) + ' ث' : '—']; }), 1) + '</section>';
+
+    var L = d.leads || [];
+    h += '<section><h2>الطلبات (' + L.length + ')</h2>' + (L.length ? '<div class="cards">' + L.map(function (l) {
+      var fields = [l.specialty, l.current_position, l.job_title, l.experience ? 'خبرة: ' + l.experience : '', BEST[l.best_time] || l.best_time].filter(Boolean).map(esc).join(' · ');
+      return '<div class="card"><b>' + esc(l.name) + '</b><div class="meta">' + esc(l.created_cairo) + ' · ' + esc(l.page) + '</div>' +
+        '<div>' + fields + '</div><div class="meta" dir="ltr" style="text-align:right">' + esc((l.country_code || '') + ' ' + l.phone) + '</div>' +
+        '<div class="meta">جه من: ' + esc(l.source) + (l.utm_campaign ? ' · ' + esc(l.utm_campaign) : '') + (l.utm_content ? ' · ' + esc(l.utm_content) : '') + ' · زيارة رقم ' + esc(l.visit_no || 1) + '</div>' +
+        '<a href="' + esc(l.whatsapp_url) + '" target="_blank" rel="noopener">فتح واتساب</a></div>';
+    }).join('') + '</div>' : '<p class="empty">مفيش طلبات في الفترة دي.</p>') + '</section>';
+
+    var A = d.abandon || [];
+    h += '<section><h2>بدأوا الفورم وسابوه (' + A.length + ')</h2>' + table(['البداية', 'الصفحة', 'آخر خانة', 'عدد الخانات', 'آخر خطأ', 'فشل إرسال', 'المصدر', 'الحملة'],
+      A.map(function (a) { return [esc(a.started_cairo), esc(a.page), esc(a.last_field), num(a.fields_filled), esc(a.last_invalid), a.had_error ? 'أيوه' : '', esc(a.source), esc(a.campaign)]; }), 9) + '</section>';
+    $('out').innerHTML = h;
+  }
+  function load() {
+    if (!pw.value) return;
+    sessionStorage.setItem('rp', pw.value);
+    $('out').innerHTML = '<p class="msg">بيحمّل…</p>';
+    fetch(REPORT_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pw.value, page: $('page').value, days: Number($('days').value) }) })
+      .then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); })
+      .then(function (x) {
+        if (x.s === 401) throw new Error('كلمة السر غلط.');
+        if (x.s === 503) throw new Error('كلمة سر التقارير لسه متحطتش في Supabase (REPORT_PASSWORD).');
+        if (!x.j.ok) throw new Error('حصلت مشكلة في السيرفر.');
+        render(x.j);
+      })
+      .catch(function (e) { $('out').innerHTML = '<p class="msg err">' + esc(e.message || 'مفيش اتصال.') + '</p>'; });
+  }
+  $('f').addEventListener('submit', function (e) { e.preventDefault(); load(); });
+  $('page').addEventListener('change', load);
+  $('days').addEventListener('change', load);
+  if (pw.value) load();
+})();
+</script>
+</body>
+</html>

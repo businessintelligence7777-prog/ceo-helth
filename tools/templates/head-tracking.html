@@ -1,0 +1,29 @@
+<script>
+// Ad and analytics tools. A tool without an ID is not loaded at all. PageView only here;
+// the Lead event fires from the script at the end of the page, after a successful send.
+window.SU_TRACK = __SU_TRACK__;
+(function (T) {
+  var d = document;
+  function load(src) { var s = d.createElement('script'); s.async = true; s.src = src; d.head.appendChild(s); }
+  if (T.ga4) {
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('js', new Date()); window.gtag('config', T.ga4);
+    load('https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(T.ga4));
+  }
+  if (T.meta) {
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,d,'script','https://connect.facebook.net/en_US/fbevents.js');
+    window.fbq('init', T.meta); window.fbq('track', 'PageView');
+  }
+  if (T.snap) {
+    (function(e,t,n){if(e.snaptr)return;var a=e.snaptr=function(){a.handleRequest?a.handleRequest.apply(a,arguments):a.queue.push(arguments)};a.queue=[];var s='script',r=t.createElement(s);r.async=!0;r.src=n;var u=t.getElementsByTagName(s)[0];u.parentNode.insertBefore(r,u)})(window,d,'https://sc-static.net/scevent.min.js');
+    window.snaptr('init', T.snap); window.snaptr('track', 'PAGE_VIEW');
+  }
+  if (T.clarity) {
+    (function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src='https://www.clarity.ms/tag/'+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,d,'clarity','script',T.clarity);
+  }
+  if (T.tiktok) {
+    !function(w,dd,t){w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=['page','track','identify','instances','debug','on','off','once','ready','alias','group','enableCookie','disableCookie','holdConsent','revokeConsent','grantConsent'];ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.instance=function(t){for(var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e};ttq.load=function(e,n){var r='https://analytics.tiktok.com/i18n/pixel/events.js';ttq._i=ttq._i||{};ttq._i[e]=[];ttq._i[e]._u=r;ttq._t=ttq._t||{};ttq._t[e]=+new Date;ttq._o=ttq._o||{};ttq._o[e]=n||{};n=dd.createElement('script');n.type='text/javascript';n.async=!0;n.src=r+'?sdkid='+e+'&lib='+t;e=dd.getElementsByTagName('script')[0];e.parentNode.insertBefore(n,e)};ttq.load(T.tiktok);ttq.page()}(window,d,'ttq');
+  }
+})(window.SU_TRACK);
+</script>

@@ -1,0 +1,26 @@
+{
+  "_help": "Fill a value when IG supplies it, then run: python3 tools/build.py. Empty = the bracket stays as it is in the page.",
+  "domain": "",
+  "og_image": "",
+  "privacy_url": "",
+  "whatsapp_number": "",
+  "sheet_url": "",
+  "functions_url": "https://fnbwesooeaolqdnfmlzv.supabase.co/functions/v1",
+  "tracking": { "ga4": "", "meta": "", "snap": "", "clarity": "", "tiktok": "" },
+  "pages": {
+    "mba-healthcare": {
+      "source": "source/mba-healthcare.html",
+      "out": "site/ar/mba-healthcare/index.html",
+      "f3": "specialty",
+      "f4": "current_position",
+      "sections": ["situations", "problem", "curriculum", "objection", "program", "steps", "faq", "final-cta"]
+    },
+    "mba-saudi": {
+      "source": "source/mba-saudi.html",
+      "out": "staging/ar/mba-saudi/index.html",
+      "f3": "job_title",
+      "f4": "experience_years",
+      "sections": ["situations", "fit", "problem", "program", "steps", "faq", "final-cta"]
+    }
+  }
+}
