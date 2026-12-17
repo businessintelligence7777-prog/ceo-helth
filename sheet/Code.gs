@@ -15,8 +15,8 @@ var STATUS = ['جديد', 'اتكلمنا', 'ماردش', 'عرض متحدد', '
 
 // Form fields per page: [column title, payload key]
 var PAGES = {
-  'mba-healthcare': { tab: 'الصحة mba-healthcare', fields: [['التخصص', 'specialty'], ['المنصب الحالي', 'current_position'], ['أنسب وقت', 'best_time']] },
-  'mba-saudi': { tab: 'السعودية mba-saudi', fields: [['المسمى الوظيفي', 'job_title'], ['سنوات الخبرة', 'experience_years']] }
+  'mba-healthcare': { tab: 'طلبات · mba-healthcare', fields: [['التخصص', 'specialty'], ['المنصب الحالي', 'current_position'], ['أنسب وقت', 'best_time']] },
+  'mba-saudi': { tab: 'طلبات · mba-saudi', fields: [['المسمى الوظيفي', 'job_title'], ['سنوات الخبرة', 'experience_years']] }
 };
 var BEST_TIME = { morning: 'صباحًا', evening: 'مساءً' };
 

@@ -49,7 +49,7 @@ curl -s https://<الدومين>/ar/mba-healthcare/ | sha256sum
 - الـ Edge Functions: `ceo-health-lead` و `ceo-health-track` و `ceo-health-report`
 - كلمة سر التقارير: الـ Secret اللي اسمه `CEO_HEALTH_REPORT_PASSWORD`
 
-أي حاجة تانية في المشروع (`leads`، `events`، `report_*`، `lp_*`، `lead`، `track`، `report`) بتاعة صفحات تانية، وممنوع نلمسها.
+أي حاجة تانية في المشروع (`leads`، `events`، `report_*`، `lp_*`، `lead`، `track`، `report`، `landing_pages`) مشتركة بين الصفحات التانية، وصاحبها إيجنت صفحة `mba-engineers`. ممنوع نعدّل فيها. صفحاتنا متسجلة في جدول `landing_pages` باسم `mba-healthcare` و `mba-saudi`. وأي مسح لبيانات تجربة بيكون بالـ `lead_id` أو الـ `visitor_id` بتوعنا بس.
 
 ## لما IG تبعت بيانات ناقصة
 
