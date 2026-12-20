@@ -41,7 +41,7 @@ function doPost(e) {
 
     lock.waitLock(20000);
     var sh = tab_(conf);
-    var idCol = 9 + conf.fields.length; // رقم الطلب
+    var idCol = 8 + conf.fields.length; // رقم الطلب: 4 fixed columns + page fields + جه منين، الحملة، الإعلان، then this one
     var last = sh.getLastRow();
     if (last > 1 && sh.getRange(2, idCol, last - 1, 1).createTextFinder(leadId).matchEntireCell(true).findNext()) {
       return json_({ ok: true, duplicate: true, lead_id: leadId });
