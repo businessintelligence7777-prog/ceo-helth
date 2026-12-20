@@ -13,3 +13,4 @@ for r in rows:
     diff = ImageChops.difference(a, b).getbbox() if same_size else "size differs"
     print(f'{r["name"]:15} {r["w"]:5}px  size {a.size} vs {b.size}  diff={diff}  '
           f'hscroll={built["hscroll"]}  sticky={built["sticky"]}  h1={built["h1"]}  fonts={len(built["fonts"])}')
+    print(f'{"":15} picture areas {r.get("boxes")} -> photos {built.get("boxes")}')

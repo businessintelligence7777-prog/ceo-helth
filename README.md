@@ -8,7 +8,7 @@
 https://<الدومين>/ar/mba-healthcare/
 ```
 
-- ما ترفعش أي فولدر تاني: `supabase/` (كود السيرفر)، `sheet/` (كود الشيت)، `tools/`، `source/`، `dashboard/`، `staging/`.
+- ما ترفعش أي فولدر تاني: `supabase/` (كود السيرفر)، `sheet/` (كود الشيت)، `tools/`، `source/`، `dashboard/`، `staging/`، `photos/`.
 - **`staging/ar/mba-saudi/` ممنوع يترفع** لحد ما IG ترد رسميًا على سؤال معادلة الشهادة في الأسئلة الشائعة.
 - السيرفر لازم يفتح `index.html` لوحده لما حد يدخل على الفولدر، ويبعت الخطوط `.woff2` بنوع `font/woff2`.
 - مفيش أي مفتاح سري جوه ملفات الصفحة. الروابط اللي فيها روابط Edge Functions عامة، والكتابة في قاعدة البيانات بتحصل من السيرفر بس.
@@ -33,6 +33,7 @@ curl -s https://<الدومين>/ar/mba-healthcare/ | sha256sum
 | `staging/ar/mba-saudi/` | صفحة السعودية: جاهزة بس **ما تترفعش** |
 | `source/` | الملفات المعتمدة من IG زي ما وصلت، من غير أي تعديل. هي المرجع |
 | `tools/build.py` + `tools/config.json` | بيبني الصفحات من `source/` |
+| `photos/` | الصور الأصلية. كل صورة مربوطة بمكانها في `tools/config.json` بنص الـ alt بتاعها. البيلد بيحطها في `assets/img/` بتاعة كل صفحة، ويعمل نسخة أصغر للموبايل لصور الأقسام. عشان تغيّر صورة، حط الجديدة بنفس الاسم وشغّل البيلد |
 | `tools/templates/` | سكريبت الفورم والتتبع، وسكريبت أدوات الإعلانات |
 | `tools/tests/` | اختبارات الشكل والفورم والتتبع |
 | `supabase/` | الـ Migrations وكود الـ Edge Functions بتاعة الصفحات دي بس (`ceo-health-lead` / `ceo-health-track` / `ceo-health-report`) |

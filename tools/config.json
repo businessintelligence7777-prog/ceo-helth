@@ -8,21 +8,52 @@
   "functions_url": "https://fnbwesooeaolqdnfmlzv.supabase.co/functions/v1",
   "lead_function": "ceo-health-lead",
   "track_function": "ceo-health-track",
-  "tracking": { "ga4": "", "meta": "", "snap": "", "clarity": "", "tiktok": "" },
+  "tracking": {
+    "ga4": "",
+    "meta": "",
+    "snap": "",
+    "clarity": "",
+    "tiktok": ""
+  },
   "pages": {
     "mba-healthcare": {
       "source": "source/mba-healthcare.html",
       "out": "site/ar/mba-healthcare/index.html",
       "f3": "specialty",
       "f4": "current_position",
-      "sections": ["situations", "problem", "curriculum", "objection", "program", "steps", "faq", "final-cta"]
+      "sections": [
+        "situations",
+        "problem",
+        "curriculum",
+        "objection",
+        "program",
+        "steps",
+        "faq",
+        "final-cta"
+      ],
+      "photos": {
+        "طبيبة تراجع مؤشرات أداء القسم مع فريقها في المستشفى": "photos/mba-healthcare-hero.webp",
+        "طبيب في اجتماع إداري يناقش ميزانية القسم": "photos/mba-healthcare-meeting.webp"
+      }
     },
     "mba-saudi": {
       "source": "source/mba-saudi.html",
       "out": "staging/ar/mba-saudi/index.html",
       "f3": "job_title",
       "f4": "experience_years",
-      "sections": ["situations", "fit", "problem", "program", "steps", "faq", "final-cta"]
+      "sections": [
+        "situations",
+        "fit",
+        "problem",
+        "program",
+        "steps",
+        "faq",
+        "final-cta"
+      ],
+      "photos": {
+        "قيادي سعودي يراجع خطة عمل مع فريقه في مكتب بالرياض": "photos/mba-saudi-hero.webp",
+        "مديرة سعودية تحضر محاضرة أونلاين من مكتبها": "photos/mba-saudi-features.webp"
+      }
     }
   }
 }

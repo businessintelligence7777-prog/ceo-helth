@@ -9,6 +9,9 @@ changes are applied (each one is checked, so a changed source fails loudly):
   - tracking loader (window.SU_TRACK) after the TRACKING [IG] comment
   - an id on the hero, each section and the footer (for section reports)
   - width/height on the logo images, lazy loading on the footer logo
+  - each empty picture area (data-picture-slot) replaced by its photo from photos/,
+    when config lists one: an <img> filling the same box (object-fit: cover), alt =
+    the area's aria-label, the hero scrim stays on top
   - the page script replaced by tools/templates/runtime.js (same validation,
     messages and thank-you state; adds lead delivery and tracking)
 Run: python3 tools/build.py
@@ -16,7 +19,10 @@ Run: python3 tools/build.py
 import json
 import os
 import re
+import shutil
 import sys
+
+from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -31,6 +37,49 @@ def sub_once(html, old, new, count=1, what=""):
     if n != count:
         sys.exit(f"build: expected {count} x {what or old!r}, found {n}")
     return html.replace(old, new)
+
+
+SLOT = re.compile(r'<div data-picture-slot aria-label="([^"]+)" style="([^"]+)">[^<]*</div>')
+HERO_SLOT_STYLE = "position: absolute; inset: 0; "
+SIDE_SLOT_STYLE = "flex: 1 1 340px; min-width: 0; aspect-ratio: 4 / 3; "
+
+
+def place_photos(name, page, html):
+    photos = page.get("photos", {})
+    img_dir = os.path.join(ROOT, os.path.dirname(page["out"]), "assets", "img")
+
+    def repl(m):
+        alt, style = m.group(1), m.group(2)
+        src = photos.get(alt)
+        if not src:
+            return m.group(0)  # no photo yet: the area stays as it is
+        im = Image.open(os.path.join(ROOT, src))
+        w, h = im.size
+        base = os.path.splitext(os.path.basename(src))[0].replace(name + "-", "")
+        os.makedirs(img_dir, exist_ok=True)
+        if style.startswith(HERO_SLOT_STYLE):
+            shutil.copyfile(os.path.join(ROOT, src), os.path.join(img_dir, base + ".webp"))
+            return (f'<img data-photo src="assets/img/{base}.webp" alt="{alt}" width="{w}" height="{h}" '
+                    f'fetchpriority="high" decoding="async" style="position: absolute; inset: 0; '
+                    f'width: 100%; height: 100%; object-fit: cover; display: block">')
+        if style.startswith(SIDE_SLOT_STYLE):
+            shutil.copyfile(os.path.join(ROOT, src), os.path.join(img_dir, base + ".webp"))
+            half = im.resize((w // 2, h // 2), Image.LANCZOS)
+            half.save(os.path.join(img_dir, f"{base}-{w // 2}.webp"), "WEBP", quality=82, method=6)
+            return (f'<img data-photo src="assets/img/{base}.webp" '
+                    f'srcset="assets/img/{base}-{w // 2}.webp {w // 2}w, assets/img/{base}.webp {w}w" '
+                    f'sizes="(max-width: 875px) calc(100vw - 48px), 462px" alt="{alt}" width="{w}" height="{h}" '
+                    f'loading="lazy" decoding="async" style="flex: 1 1 340px; min-width: 0; aspect-ratio: 4 / 3; '
+                    f'height: auto; object-fit: cover; border-radius: 18.9px; display: block; background: #dbe1e7">')
+        sys.exit(f"build: {name}: unknown picture area style for {alt!r}")
+
+    html, n = SLOT.subn(repl, html)
+    if n != 2:
+        sys.exit(f"build: {name}: expected 2 picture areas, found {n}")
+    unknown = set(photos) - {alt for alt, _ in SLOT.findall(read(page["source"]))}
+    if unknown:
+        sys.exit(f"build: {name}: photos listed for areas that do not exist: {unknown}")
+    return html
 
 
 def build(name, page, cfg):
@@ -87,6 +136,9 @@ def build(name, page, cfg):
         '<img src="assets/img/ig-logo-white.png" alt="Innovation Gate" width="904" height="412" loading="lazy" decoding="async" style="height: 40px; width: auto">',
         what="footer logo",
     )
+
+    # photos
+    html = place_photos(name, page, html)
 
     # page script
     start = html.rfind("<script>\n(function () {")
