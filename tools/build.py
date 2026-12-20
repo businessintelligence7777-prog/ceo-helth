@@ -12,6 +12,7 @@ changes are applied (each one is checked, so a changed source fails loudly):
   - each empty picture area (data-picture-slot) replaced by its photo from photos/,
     when config lists one: an <img> filling the same box (object-fit: cover), alt =
     the area's aria-label, the hero scrim stays on top
+  - fonts and logo copied from assets-web/ into the page's assets/
   - the page script replaced by tools/templates/runtime.js (same validation,
     messages and thank-you state; adds lead delivery and tracking)
 Run: python3 tools/build.py
@@ -55,7 +56,7 @@ def place_photos(name, page, html):
             return m.group(0)  # no photo yet: the area stays as it is
         im = Image.open(os.path.join(ROOT, src))
         w, h = im.size
-        base = os.path.splitext(os.path.basename(src))[0].replace(name + "-", "")
+        base = os.path.splitext(os.path.basename(src))[0].rsplit("-", 1)[-1]  # mba-saudi-hero -> hero
         os.makedirs(img_dir, exist_ok=True)
         if style.startswith(HERO_SLOT_STYLE):
             shutil.copyfile(os.path.join(ROOT, src), os.path.join(img_dir, base + ".webp"))
@@ -174,6 +175,13 @@ def build(name, page, cfg):
 
     out = os.path.join(ROOT, page["out"])
     os.makedirs(os.path.dirname(out), exist_ok=True)
+    # shared files every page needs: WOFF2 fonts and the white logo (assets-web/)
+    for sub in ("fonts", "img"):
+        src_dir = os.path.join(ROOT, "assets-web", sub)
+        dst_dir = os.path.join(os.path.dirname(out), "assets", sub)
+        os.makedirs(dst_dir, exist_ok=True)
+        for f in os.listdir(src_dir):
+            shutil.copyfile(os.path.join(src_dir, f), os.path.join(dst_dir, f))
     with open(out, "w", encoding="utf-8") as f:
         f.write(html)
     print(f"built {page['out']} ({len(html.encode('utf-8'))} bytes)")

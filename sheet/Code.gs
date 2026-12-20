@@ -1,5 +1,5 @@
 /**
- * Innovation Gate ceo-health pages (mba-healthcare, mba-saudi) -> Google Sheet for sales.
+ * Innovation Gate ceo-health pages (healthcare, mba-healthcare, mba-saudi) -> Google Sheet for sales.
  * Paste this whole file into Extensions > Apps Script of the ONE sales sheet, then
  * Deploy > New deployment > Web app (Execute as: Me, Who has access: Anyone).
  *
@@ -15,6 +15,7 @@ var STATUS = ['جديد', 'اتكلمنا', 'ماردش', 'عرض متحدد', '
 
 // Form fields per page: [column title, payload key]
 var PAGES = {
+  'healthcare': { tab: 'طلبات · healthcare', fields: [['التخصص', 'specialty'], ['المنصب الحالي', 'current_position'], ['أنسب وقت', 'best_time']] },
   'mba-healthcare': { tab: 'طلبات · mba-healthcare', fields: [['التخصص', 'specialty'], ['المنصب الحالي', 'current_position'], ['أنسب وقت', 'best_time']] },
   'mba-saudi': { tab: 'طلبات · mba-saudi', fields: [['المسمى الوظيفي', 'job_title'], ['سنوات الخبرة', 'experience_years']] }
 };

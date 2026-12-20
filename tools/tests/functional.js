@@ -1,7 +1,8 @@
 // Live form + tracking test against the real Edge Functions.
-// Usage: node tools/tests/functional.js http://localhost:8765/site/ar/mba-healthcare/
+// Usage: node tools/tests/functional.js http://localhost:8765/site/ar/healthcare/
 const { chromium } = require('playwright');
 const url = process.argv[2];
+const KEY = 'su_' + url.replace(/\/+$/, '').split('/').pop() + '_pending'; // e.g. su_healthcare_pending
 const log = (k, v) => console.log(k.padEnd(44), typeof v === 'string' ? v : JSON.stringify(v));
 const stub = () => {
   window.__calls = [];
@@ -57,7 +58,7 @@ const stub = () => {
   const calls = await page.evaluate(() => window.__calls);
   log('3 Lead calls', calls.filter((c) => /Lead|SIGN_UP|generate_lead/.test(c.join(' '))));
   log('3 sticky after submit', await page.$eval('.sticky', (e) => getComputedStyle(e).display));
-  log('3 pending left in storage', await page.evaluate(() => localStorage.getItem('su_mba-healthcare_pending')));
+  log('3 pending left in storage', await page.evaluate((k) => localStorage.getItem(k), KEY));
 
   // 4. same phone again on a new page view -> same lead_id
   await page.goto(url + q, { waitUntil: 'networkidle' });
@@ -83,12 +84,12 @@ const stub = () => {
   await page.check('input[name=consent]');
   await page.click('#lead-form button[type=submit]');
   await page.waitForSelector('[data-err="Send"]:not([hidden])', { timeout: 20000 });
-  const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('su_mba-healthcare_pending') || '[]').map((e) => e.id));
+  const kept = await page.evaluate((k) => JSON.parse(localStorage.getItem(k) || '[]').map((e) => e.id), KEY);
   log('5 offline: error shown, lead kept', kept);
   await ctx.setOffline(false);
   await page.waitForSelector('[data-when="sent"]:not([hidden])', { timeout: 30000 });
   log('5 back online: thank-you shown', 'yes');
-  log('5 pending after delivery', await page.evaluate(() => localStorage.getItem('su_mba-healthcare_pending')));
+  log('5 pending after delivery', await page.evaluate((k) => localStorage.getItem(k), KEY));
   log('5 offline lead_id', kept[0]);
 
   // 6. keyboard focus

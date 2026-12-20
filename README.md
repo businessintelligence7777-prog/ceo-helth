@@ -5,10 +5,11 @@
 **ارفع محتوى فولدر `site/` بس على الفولدر الرئيسي للدومين.** هيطلع الرابط كده:
 
 ```
-https://<الدومين>/ar/mba-healthcare/
+https://<الدومين>/ar/healthcare/
 ```
 
-- ما ترفعش أي فولدر تاني: `supabase/` (كود السيرفر)، `sheet/` (كود الشيت)، `tools/`، `source/`، `dashboard/`، `staging/`، `photos/`.
+- ما ترفعش أي فولدر تاني: `supabase/` (كود السيرفر)، `sheet/` (كود الشيت)، `tools/`، `source/`، `dashboard/`، `staging/`، `photos/`، `drafts/`، `assets-web/`.
+- **`staging/` كله ممنوع يترفع.** `mba-healthcare` اتشالت وحلت مكانها healthcare.
 - **`staging/ar/mba-saudi/` ممنوع يترفع** لحد ما IG ترد رسميًا على سؤال معادلة الشهادة في الأسئلة الشائعة.
 - السيرفر لازم يفتح `index.html` لوحده لما حد يدخل على الفولدر، ويبعت الخطوط `.woff2` بنوع `font/woff2`.
 - مفيش أي مفتاح سري جوه ملفات الصفحة. الروابط اللي فيها روابط Edge Functions عامة، والكتابة في قاعدة البيانات بتحصل من السيرفر بس.
@@ -16,11 +17,11 @@ https://<الدومين>/ar/mba-healthcare/
 ### بعد الرفع: اتأكد إن النسخة اللي اترفعت هي آخر نسخة
 
 ```bash
-sha256sum site/ar/mba-healthcare/index.html && wc -c site/ar/mba-healthcare/index.html
+sha256sum site/ar/healthcare/index.html && wc -c site/ar/healthcare/index.html
 ```
 
 ```bash
-curl -s https://<الدومين>/ar/mba-healthcare/ | sha256sum
+curl -s https://<الدومين>/ar/healthcare/ | sha256sum
 ```
 
 لازم الرقمين يطلعوا زي بعض. لو مختلفين، يبقى اللي اترفع نسخة قديمة.
@@ -29,7 +30,10 @@ curl -s https://<الدومين>/ar/mba-healthcare/ | sha256sum
 
 | الفولدر | فيه إيه |
 |---|---|
-| `site/ar/mba-healthcare/` | الصفحة الجاهزة للرفع (index.html + assets) |
+| `site/ar/healthcare/` | صفحة القطاع الصحي، وهي اللي هتترفع (index.html + assets). كلامها مسودة لسه محتاجة موافقة IG |
+| `drafts/healthcare.html` | مصدر صفحة القطاع الصحي: نفس تصميم mba-healthcare بالكلام الجديد (`drafts/healthcare-sector-copy.md`). أي تعديل في الكلام يتعمل هنا |
+| `staging/ar/mba-healthcare/` | صفحة ماجستير الرعاية الصحية القديمة. صفحة healthcare حلت مكانها، و**ما تترفعش** |
+| `assets-web/` | الخطوط (WOFF2) واللوجو. البيلد بينسخهم لكل صفحة |
 | `staging/ar/mba-saudi/` | صفحة السعودية: جاهزة بس **ما تترفعش** |
 | `source/` | الملفات المعتمدة من IG زي ما وصلت، من غير أي تعديل. هي المرجع |
 | `tools/build.py` + `tools/config.json` | بيبني الصفحات من `source/` |
@@ -50,7 +54,7 @@ curl -s https://<الدومين>/ar/mba-healthcare/ | sha256sum
 - الـ Edge Functions: `ceo-health-lead` و `ceo-health-track` و `ceo-health-report`
 - كلمة سر التقارير: الـ Secret اللي اسمه `CEO_HEALTH_REPORT_PASSWORD`
 
-أي حاجة تانية في المشروع (`leads`، `events`، `report_*`، `lp_*`، `lead`، `track`، `report`، `landing_pages`) مشتركة بين الصفحات التانية، وصاحبها إيجنت صفحة `mba-engineers`. ممنوع نعدّل فيها. صفحاتنا متسجلة في جدول `landing_pages` باسم `mba-healthcare` و `mba-saudi`. وأي مسح لبيانات تجربة بيكون بالـ `lead_id` أو الـ `visitor_id` بتوعنا بس.
+أي حاجة تانية في المشروع (`leads`، `events`، `report_*`، `lp_*`، `lead`، `track`، `report`، `landing_pages`) مشتركة بين الصفحات التانية، وصاحبها إيجنت صفحة `mba-engineers`. ممنوع نعدّل فيها. صفحاتنا متسجلة في جدول `landing_pages` باسم `healthcare` و `mba-healthcare` و `mba-saudi`. وأي مسح لبيانات تجربة بيكون بالـ `lead_id` أو الـ `visitor_id` بتوعنا بس.
 
 ## لما IG تبعت بيانات ناقصة
 
@@ -82,11 +86,11 @@ node tools/tests/visual.js http://localhost:8765 /tmp/vis && python3 -I tools/te
 ```
 
 ```bash
-node tools/tests/functional.js http://localhost:8765/site/ar/mba-healthcare/
+node tools/tests/functional.js http://localhost:8765/site/ar/healthcare/
 ```
 
 ```bash
-python3 -I tools/tests/source_checks.py site/ar/mba-healthcare/index.html staging/ar/mba-saudi/index.html
+python3 -I tools/tests/source_checks.py site/ar/healthcare/index.html staging/ar/mba-healthcare/index.html staging/ar/mba-saudi/index.html
 ```
 
 اختبار الفورم بيكتب طلبات تجريبية في قاعدة البيانات الحقيقية (متعلّمة إنها بوت). امسحها بعد الاختبار من الجدولين `ceo_health_leads` و `ceo_health_events` بس.

@@ -7,7 +7,8 @@ const { chromium } = require('playwright');
 const fs = require('fs');
 const base = process.argv[2], out = process.argv[3];
 const pages = [
-  ['mba-healthcare', '/source/mba-healthcare.html', '/site/ar/mba-healthcare/'],
+  ['healthcare', '/drafts/healthcare.html', '/site/ar/healthcare/'],
+  ['mba-healthcare', '/source/mba-healthcare.html', '/staging/ar/mba-healthcare/'],
   ['mba-saudi', '/source/mba-saudi.html', '/staging/ar/mba-saudi/'],
 ];
 (async () => {
@@ -20,6 +21,8 @@ const pages = [
         const ctx = await browser.newContext({ viewport: { width: w, height: 900 }, deviceScaleFactor: 1 });
         const page = await ctx.newPage();
         await page.route(/supabase\.co|script\.google/, (r) => r.abort()); // no live calls in the visual test
+        // drafts/ has no assets of its own: serve the approved fonts and logo from source/assets/
+        await page.route(/\/drafts\/assets\//, (r) => r.continue({ url: r.request().url().replace('/drafts/assets/', '/source/assets/') }));
         await page.goto(base + path, { waitUntil: 'networkidle' });
         await page.evaluate(() => document.fonts.ready);
         let boxes;

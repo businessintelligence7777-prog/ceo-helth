@@ -16,9 +16,29 @@
     "tiktok": ""
   },
   "pages": {
+    "healthcare": {
+      "source": "drafts/healthcare.html",
+      "out": "site/ar/healthcare/index.html",
+      "f3": "specialty",
+      "f4": "current_position",
+      "sections": [
+        "situations",
+        "problem",
+        "offer",
+        "objection",
+        "about",
+        "steps",
+        "faq",
+        "final-cta"
+      ],
+      "photos": {
+        "طبيبة تراجع مؤشرات أداء القسم مع فريقها في المستشفى": "photos/mba-healthcare-hero.webp",
+        "طبيب في اجتماع إداري يناقش ميزانية القسم": "photos/mba-healthcare-meeting.webp"
+      }
+    },
     "mba-healthcare": {
       "source": "source/mba-healthcare.html",
-      "out": "site/ar/mba-healthcare/index.html",
+      "out": "staging/ar/mba-healthcare/index.html",
       "f3": "specialty",
       "f4": "current_position",
       "sections": [
