@@ -1,6 +1,6 @@
 {
   "_help": "Fill a value when IG supplies it, then run: python3 tools/build.py. Empty = the bracket stays as it is in the page.",
-  "domain": "",
+  "domain": "https://businessintelligence7777-prog.github.io/ceo-helth",
   "og_image": "",
   "privacy_url": "",
   "whatsapp_number": "",
@@ -34,7 +34,8 @@
       "photos": {
         "طبيبة تراجع مؤشرات أداء القسم مع فريقها في المستشفى": "photos/mba-healthcare-hero.webp",
         "طبيب في اجتماع إداري يناقش ميزانية القسم": "photos/mba-healthcare-meeting.webp"
-      }
+      },
+      "og_photo": "photos/mba-healthcare-hero.webp"
     },
     "mba-healthcare": {
       "source": "source/mba-healthcare.html",
@@ -54,7 +55,8 @@
       "photos": {
         "طبيبة تراجع مؤشرات أداء القسم مع فريقها في المستشفى": "photos/mba-healthcare-hero.webp",
         "طبيب في اجتماع إداري يناقش ميزانية القسم": "photos/mba-healthcare-meeting.webp"
-      }
+      },
+      "og_photo": "photos/mba-healthcare-hero.webp"
     },
     "mba-saudi": {
       "source": "source/mba-saudi.html",
@@ -73,7 +75,9 @@
       "photos": {
         "قيادي سعودي يراجع خطة عمل مع فريقه في مكتب بالرياض": "photos/mba-saudi-hero.webp",
         "مديرة سعودية تحضر محاضرة أونلاين من مكتبها": "photos/mba-saudi-features.webp"
-      }
+      },
+      "og_photo": "photos/mba-saudi-hero.webp"
     }
-  }
+  },
+  "_domain_note": "Temporary: the GitHub Pages address. Change to IG's own domain when it is ready, then rebuild."
 }

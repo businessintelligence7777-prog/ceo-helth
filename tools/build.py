@@ -5,7 +5,8 @@ The approved files are never edited. Each page is copied and only these mechanic
 changes are applied (each one is checked, so a changed source fails loudly):
   - fonts served as WOFF2 (same families and weights)
   - og:url added next to the canonical; domain / OG image / privacy / WhatsApp number
-    filled from tools/config.json when they are set (empty = bracket stays)
+    filled from tools/config.json when they are set (empty = bracket stays). With a
+    domain and an og_photo, the share image (og.jpg) is made from the hero photo
   - tracking loader (window.SU_TRACK) after the TRACKING [IG] comment
   - an id on the hero, each section and the footer (for section reports)
   - width/height on the logo images, lazy loading on the footer logo
@@ -81,6 +82,29 @@ def place_photos(name, page, html):
     if unknown:
         sys.exit(f"build: {name}: photos listed for areas that do not exist: {unknown}")
     return html
+
+
+def make_og(page):
+    """Share image 1200 x 630: the hero photo, a navy shade at the top, the white logo top right."""
+    from PIL import ImageDraw
+    W, H = 1200, 630
+    im = Image.open(os.path.join(ROOT, page["og_photo"])).convert("RGB")
+    s = max(W / im.width, H / im.height)
+    im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
+    x, y = (im.width - W) // 2, (im.height - H) // 2
+    im = im.crop((x, y, x + W, y + H)).convert("RGBA")
+    shade = Image.new("RGBA", (W, H))
+    d = ImageDraw.Draw(shade)
+    for j in range(H // 2):  # soft navy band at the top for the logo
+        d.line([(0, j), (W, j)], fill=(13, 21, 42, round(170 * (1 - j / (H / 2)))))
+    im = Image.alpha_composite(im, shade)
+    logo = Image.open(os.path.join(ROOT, "assets-web", "img", "ig-logo-white.png")).convert("RGBA")
+    lh = 84
+    logo = logo.resize((round(logo.width * lh / logo.height), lh), Image.LANCZOS)
+    im.alpha_composite(logo, (W - logo.width - 48, 40))
+    out = os.path.join(ROOT, os.path.dirname(page["out"]), "assets", "img", "og.jpg")
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    im.convert("RGB").save(out, "JPEG", quality=85, optimize=True, progressive=True)
 
 
 def build(name, page, cfg):
@@ -163,15 +187,18 @@ def build(name, page, cfg):
     if domain:
         html = sub_once(html, "[IG: domain]", domain, count=2, what="[IG: domain]")
     og = cfg.get("og_image", "").strip()
+    if not og and domain and page.get("og_photo"):
+        make_og(page)
+        og = f"{domain}/ar/{name}/assets/img/og.jpg"
     if og:
         html = sub_once(html, "[IG: OG image URL]", og, what="[IG: OG image URL]")
     privacy = cfg.get("privacy_url", "").strip()
     if privacy:
         html = sub_once(html, 'href="#privacy"', f'href="{privacy}"', count=2, what="privacy links")
     wa = re.sub(r"\D", "", cfg.get("whatsapp_number", ""))
-    if wa:
-        html = sub_once(html, "https://wa.me/?text=", f"https://wa.me/{wa}?text=", count=2, what="WhatsApp links")
-        html = sub_once(html, "[الرقم]", f'<span dir="ltr">+{wa}</span>', what="[الرقم]")
+    if wa:  # some pages have no WhatsApp links (healthcare is form only)
+        html = html.replace("https://wa.me/?text=", f"https://wa.me/{wa}?text=")
+        html = html.replace("[الرقم]", f'<span dir="ltr">+{wa}</span>')
 
     out = os.path.join(ROOT, page["out"])
     os.makedirs(os.path.dirname(out), exist_ok=True)
