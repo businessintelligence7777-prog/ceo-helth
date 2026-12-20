@@ -10,6 +10,12 @@
  * - Reply: {"ok":true} or {"ok":false,"rejected":true} when name or phone is missing.
  */
 
+// Leave empty when this code sits inside the sheet itself (Extensions → Apps Script).
+// For a separate project (script.google.com), paste the sheet's ID here: the long code
+// between /d/ and /edit in the sheet's link. Paste it in the Apps Script editor only,
+// never in this repo: the repo is public.
+var SHEET_ID = '';
+
 var TZ = 'Africa/Cairo';
 var STATUS = ['جديد', 'اتكلمنا', 'ماردش', 'عرض متحدد', 'اتباع', 'مش مهتم'];
 
@@ -83,7 +89,7 @@ function parseBody_(e) {
   return (e && e.parameter) || {};
 }
 function tab_(conf) {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ss = SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();
   var sh = ss.getSheetByName(conf.tab);
   if (sh) return sh;
   sh = ss.insertSheet(conf.tab);
