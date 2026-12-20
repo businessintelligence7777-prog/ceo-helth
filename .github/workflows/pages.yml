@@ -1,10 +1,11 @@
-# Publishes ONLY the site/ folder to GitHub Pages (never staging/, source/, drafts/,
-# supabase/, sheet/, dashboard/ or tools/). Needs: Settings → Pages → Source = "GitHub Actions".
+# Publishes ONLY the site/ folder plus the reports page dashboard/index.html (served at
+# /dashboard/; it shows nothing until the server accepts the password). Never staging/,
+# source/, drafts/, supabase/, sheet/ or tools/. Needs: Settings → Pages → Source = "GitHub Actions".
 name: Publish site/ to GitHub Pages
 on:
   push:
     branches: [main]
-    paths: ["site/**", ".github/workflows/pages.yml"]
+    paths: ["site/**", "dashboard/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,6 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: touch site/.nojekyll
+      - run: mkdir -p site/dashboard && cp dashboard/index.html site/dashboard/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

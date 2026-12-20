@@ -8,7 +8,8 @@
 https://<الدومين>/ar/healthcare/
 ```
 
-- ما ترفعش أي فولدر تاني: `supabase/` (كود السيرفر)، `sheet/` (كود الشيت)، `tools/`، `source/`، `dashboard/`، `staging/`، `photos/`، `drafts/`، `assets-web/`.
+- ما ترفعش أي فولدر تاني: `supabase/` (كود السيرفر)، `sheet/` (كود الشيت)، `tools/`، `source/`، `staging/`، `photos/`، `drafts/`، `assets-web/`.
+- صفحة التقارير `dashboard/index.html` ممكن ترفعها على `/dashboard/` (الـ workflow بيعمل كده لوحده على GitHub Pages). مش بتعرض أي بيانات غير بكلمة السر.
 - **`staging/` كله ممنوع يترفع.** `mba-healthcare` اتشالت وحلت مكانها healthcare.
 - **`staging/ar/mba-saudi/` ممنوع يترفع** لحد ما IG ترد رسميًا على سؤال معادلة الشهادة في الأسئلة الشائعة.
 - السيرفر لازم يفتح `index.html` لوحده لما حد يدخل على الفولدر، ويبعت الخطوط `.woff2` بنوع `font/woff2`.
