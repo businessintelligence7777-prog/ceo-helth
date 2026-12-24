@@ -42,7 +42,7 @@ curl -s https://<الدومين>/ar/healthcare/ | sha256sum
 | `tools/templates/` | سكريبت الفورم والتتبع، وسكريبت أدوات الإعلانات |
 | `tools/tests/` | اختبارات الشكل والفورم والتتبع |
 | `supabase/` | الـ Migrations وكود الـ Edge Functions بتاعة الصفحات دي بس (`ceo-health-lead` / `ceo-health-track` / `ceo-health-report`) |
-| `sheet/` | كود Google Sheet وخطوات تركيبه |
+| `sheet/` | كود Google Sheet القديم (Apps Script). مش شغال دلوقتي: السيرفر هو اللي بيكتب في الشيت |
 | `dashboard/` | صفحة التقارير (بتشتغل بكلمة سر) |
 
 ## قاعدة البيانات: إيه اللي بتاعنا
@@ -54,6 +54,11 @@ curl -s https://<الدومين>/ar/healthcare/ | sha256sum
 - الدوال: `ceo_health_source` و `ceo_health_whatsapp`
 - الـ Edge Functions: `ceo-health-lead` و `ceo-health-track` و `ceo-health-report`
 - كلمة سر التقارير: الـ Secret اللي اسمه `CEO_HEALTH_REPORT_PASSWORD`
+- جدول الإعدادات `ceo_health_settings`: فيه رقم الشيت (`sheet_id`). مش موجود في الريبو لأنه Public
+
+## الشيت
+
+كل طلب جديد بيوصل لـ `ceo-health-lead`، وهي اللي بتكتبه في شيت المبيعات بمفتاح Google Cloud (Service Account، في الـ Secret `GOOGLE_SERVICE_ACCOUNT_JSON`). كل صفحة ليها تاب لوحدها، والطلب مش بيتكتب مرتين. لازم الشيت يكون معمول له Share للإيميل بتاع الـ Service Account كـ Editor. لو طلب ما وصلش للشيت، السبب بيتكتب في عمود `sheet_error` في `ceo_health_leads`. الطلبات اللي جاية من بوتات أو اختبارات آلية بتتحفظ في الجدول بس، ومش بتدخل الشيت.
 
 أي حاجة تانية في المشروع (`leads`، `events`، `report_*`، `lp_*`، `lead`، `track`، `report`، `landing_pages`) مشتركة بين الصفحات التانية، وصاحبها إيجنت صفحة `mba-engineers`. ممنوع نعدّل فيها. صفحاتنا متسجلة في جدول `landing_pages` باسم `healthcare` و `mba-healthcare` و `mba-saudi`. وأي مسح لبيانات تجربة بيكون بالـ `lead_id` أو الـ `visitor_id` بتوعنا بس.
 
@@ -71,7 +76,7 @@ python3 tools/build.py
 | `og_image` | `[IG: OG image URL]` |
 | `privacy_url` | روابط «سياسة الخصوصية» |
 | `whatsapp_number` | الرقم بعد `wa.me/` في كل لينكات الواتساب، و`[الرقم]` في رسالة الشكر |
-| `sheet_url` | رابط Web app بتاع الشيت |
+| `sheet_url` | رابط Web app بتاع الشيت القديم. سيبه فاضي: السيرفر بيكتب في الشيت. لو اتملى، الصفحة هتبعت للشيت هي كمان والطلب ممكن يتكتب مرتين |
 | `tracking` | IDs بتاعة GA4 و Meta و Snap و Clarity و TikTok. الأداة اللي ملهاش ID مش بتتحمل خالص |
 
 الأقواس التانية اللي في الكلام نفسه (`[المدة]`، `[رد IG]`…) بتتعدل في `source/` بالنص اللي IG تبعته بس. ولما سؤال يتحط له رد نهائي، يتضاف لكود FAQ Schema في نفس الملف.

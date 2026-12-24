@@ -2,7 +2,8 @@
 // Same layout as sheet/Code.gs: one tab per page, «رقم الطلب» never written twice,
 // phone and date as text, user values never read as formulas, «الحالة» as a dropdown.
 // Secrets: GOOGLE_SERVICE_ACCOUNT_JSON (the key file from Google Cloud Console) and
-// CEO_HEALTH_SHEET_ID (the code between /d/ and /edit in the sheet link). The sheet must be
+// the sheet's ID (the code between /d/ and /edit in the sheet link: secret CEO_HEALTH_SHEET_ID,
+// or row 'sheet_id' of public.ceo_health_settings, never in this public repo). The sheet must be
 // shared with the service account's client_email as Editor.
 
 const API = "https://sheets.googleapis.com/v4/spreadsheets";
@@ -112,9 +113,9 @@ function cairoNow() {
 }
 
 /** Returns "written" or "duplicate". Throws SheetError on any failure. */
-export async function writeLead(lead: Lead): Promise<"written" | "duplicate"> {
-  const id = Deno.env.get("CEO_HEALTH_SHEET_ID")?.trim();
-  if (!id) throw new SheetError("CEO_HEALTH_SHEET_ID is not set");
+export async function writeLead(lead: Lead, spreadsheetId?: string | null): Promise<"written" | "duplicate"> {
+  const id = (Deno.env.get("CEO_HEALTH_SHEET_ID") || spreadsheetId || "").trim();
+  if (!id) throw new SheetError("no sheet id (secret CEO_HEALTH_SHEET_ID or ceo_health_settings.sheet_id)");
   const conf = PAGES[String(lead.page)];
   if (!conf) throw new SheetError(`no sheet tab for page ${lead.page}`);
   const head = ["التاريخ والوقت", "الاسم", "الموبايل", "واتساب", ...conf.fields.map((f) => f[0]),

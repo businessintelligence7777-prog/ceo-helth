@@ -169,7 +169,8 @@ async function syncSheet(leadId: string) {
   if (error) throw new Error("claim failed: " + error.message);
   if (!claimed?.length) return; // already in the sheet, or another request is writing it now
   try {
-    await writeLead(claimed[0]);
+    const { data: setting } = await db.from("ceo_health_settings").select("value").eq("key", "sheet_id").maybeSingle();
+    await writeLead(claimed[0], setting?.value);
     await db.from("ceo_health_leads")
       .update({ sheet_written_at: new Date().toISOString(), sheet_error: null })
       .eq("lead_id", leadId);
