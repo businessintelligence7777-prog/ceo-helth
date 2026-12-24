@@ -1,11 +1,15 @@
-// ceo-health-lead: receives one lead from the ceo-health pages (mba-healthcare, mba-saudi)
+// ceo-health-lead: receives one lead from the ceo-health pages (healthcare, mba-healthcare, mba-saudi)
 // and stores it in public.ceo_health_leads. Not used by any other landing page.
 // - accepts JSON, application/x-www-form-urlencoded and multipart/form-data
 // - CORS open (the page calls it from the browser)
 // - upsert on lead_id with ignoreDuplicates: the same lead twice = 200, nothing written the second time
 // - 400 when name or phone is missing
 // Page-specific fields: specialty, current_position, best_time (healthcare); job_title, experience_years (saudi).
+// - then, after the reply, writes the lead to the sales Google Sheet (sheet.ts, Google service
+//   account). One writer per lead (sheet_claimed_at), never twice (sheet_written_at); a failure is
+//   kept in sheet_error and retried when the same lead arrives again.
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { SheetError, writeLead } from "./sheet.ts";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -142,5 +146,38 @@ Deno.serve(async (req) => {
     console.error("lead insert failed", error.message);
     return reply(500, { ok: false, error: "could not save" });
   }
+  // Bots and automated checks stay in the table (the reports filter them) but not in the sales sheet.
+  const sync = (row.is_bot ? Promise.resolve() : syncSheet(leadId)).catch((e) => console.error("sheet sync", String(e)));
+  // deno-lint-ignore no-explicit-any
+  const rt = (globalThis as any).EdgeRuntime;
+  if (rt?.waitUntil) rt.waitUntil(sync); else await sync;
   return reply(200, { ok: true, lead_id: leadId, duplicate: (data ?? []).length === 0 });
 });
+
+const SHEET_COLS =
+  "lead_id, page, name, phone, country_code, specialty, current_position, job_title, best_time, experience_years, utm_source, utm_campaign, utm_content, page_referrer";
+
+async function syncSheet(leadId: string) {
+  const stale = new Date(Date.now() - 2 * 60_000).toISOString();
+  const { data: claimed, error } = await db
+    .from("ceo_health_leads")
+    .update({ sheet_claimed_at: new Date().toISOString() })
+    .eq("lead_id", leadId)
+    .is("sheet_written_at", null)
+    .or(`sheet_claimed_at.is.null,sheet_claimed_at.lt.${stale}`)
+    .select(SHEET_COLS);
+  if (error) throw new Error("claim failed: " + error.message);
+  if (!claimed?.length) return; // already in the sheet, or another request is writing it now
+  try {
+    await writeLead(claimed[0]);
+    await db.from("ceo_health_leads")
+      .update({ sheet_written_at: new Date().toISOString(), sheet_error: null })
+      .eq("lead_id", leadId);
+  } catch (e) {
+    const msg = e instanceof SheetError ? e.message : "unexpected: " + String(e);
+    console.error("sheet write failed", msg);
+    await db.from("ceo_health_leads")
+      .update({ sheet_error: msg.slice(0, 500), sheet_claimed_at: null })
+      .eq("lead_id", leadId);
+  }
+}
