@@ -39,7 +39,12 @@ globalThis.fetch = async (input: string | URL | Request, init?: RequestInit) => 
   }
   const m = p.match(/^\/values\/([^?:]+)(:append)?/)!;
   const range = decodeURIComponent(m[1]); const tab = tabs[unq(m[1])];
-  if (init?.method === "PUT") { tab.rows[0] = JSON.parse(body).values[0]; return ok({}); }
+  if (init?.method === "PUT") {
+    const v = JSON.parse(body).values[0];
+    const c = range.match(/!([A-Z]+)1$/)![1].charCodeAt(0) - 65;
+    if (c === 0) tab.rows[0] = v; else { tab.rows[0] = tab.rows[0] ?? []; tab.rows[0][c] = v[0]; }
+    return ok({});
+  }
   if (m[2]) { tab.rows.push(JSON.parse(body).values[0]); return ok({ updates: { updatedRange: `'x'!A${tab.rows.length}:Z${tab.rows.length}` } }); }
   if (range.endsWith("!1:1")) return ok({ values: [tab.rows[0] ?? []] });
   const col = range.match(/!([A-Z]+)2:/)![1].charCodeAt(0) - 65;
@@ -47,7 +52,7 @@ globalThis.fetch = async (input: string | URL | Request, init?: RequestInit) => 
 };
 
 const lead = { lead_id: "11111111-2222-3333-4444-555555555555", page: "healthcare", name: "=HYPERLINK(\"evil\")", phone: "0501234567",
-  country_code: "+966", specialty: "طبيب", current_position: "+cmd", best_time: "morning", utm_source: null, utm_campaign: "c1", utm_content: null,
+  country_code: "+966", email: "dr.x@example.com", specialty: "طبيب", current_position: "+cmd", best_time: "morning", utm_source: null, utm_campaign: "c1", utm_content: null,
   page_referrer: "https://www.instagram.com/x", job_title: null, experience_years: null };
 
 Deno.test("new tab: header, row, no formula from visitor values", async () => {
@@ -56,7 +61,8 @@ Deno.test("new tab: header, row, no formula from visitor values", async () => {
   const t = tabs["طلبات · healthcare"]; assert(t, "tab created");
   const [h, r] = t.rows;
   const v = (name: string) => r[h.indexOf(name)];
-  assert(h.length === 14 && h[11] === "الحالة", "header layout");
+  assert(h.length === 15 && h[3] === "الإيميل" && h[12] === "الحالة", "header layout: " + JSON.stringify(h));
+  assert(v("الإيميل") === "'dr.x@example.com", "email written");
   assert(v("الاسم") === "'=HYPERLINK(\"evil\")", "name kept as text");
   assert(v("المنصب الحالي") === "'+cmd", "position kept as text");
   assert(v("الموبايل") === "'+966 50 123 4567", "phone pretty + text");
@@ -76,7 +82,15 @@ Deno.test("existing tab with its own column order", async () => {
   const r = await writeLead({ ...lead, lead_id: "aaaaaaaa-2222-3333-4444-555555555555", page: "mba-saudi", name: "سارة", job_title: "مديرة" });
   assert(r === "written", "written");
   const row = tabs["طلبات · mba-saudi"].rows[1];
-  assert(row.length === 4 && row[0] === "'aaaaaaaa-2222-3333-4444-555555555555" && row[1] === "'سارة" && row[2] === "جديد" && row[3] === "", "placed by header: " + JSON.stringify(row));
+  const h = tabs["طلبات · mba-saudi"].rows[0];
+  assert(h.length === 5 && h[4] === "الإيميل", "email header added at the end: " + JSON.stringify(h));
+  assert(row.length === 5 && row[0] === "'aaaaaaaa-2222-3333-4444-555555555555" && row[1] === "'سارة" && row[2] === "جديد" && row[3] === "" && row[4] === "'dr.x@example.com", "placed by header: " + JSON.stringify(row));
+});
+Deno.test("no email: empty cell, header stays", async () => {
+  tabs = {};
+  await writeLead({ ...lead, lead_id: "bbbbbbbb-2222-3333-4444-555555555555", email: null });
+  const [h, r] = tabs["طلبات · healthcare"].rows;
+  assert(h.filter((x) => x === "الإيميل").length === 1 && r[h.indexOf("الإيميل")] === "", "empty email cell");
 });
 Deno.test("unknown page and missing sheet access raise SheetError", async () => {
   let e: unknown; try { await writeLead({ ...lead, page: "mba-engineers" }); } catch (x) { e = x; }

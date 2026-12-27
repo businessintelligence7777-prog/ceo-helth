@@ -504,6 +504,9 @@ a{color:#1b3563}a:hover{color:#0d152a}
     function check(key, ok, field) { show(key, !ok); if (!ok) { bad = true; invalid.push(field); } }
     check('Name', f['name'].value.trim().length >= 3, 'name');
     check('Phone', validPhone(f['country_code'].value, f['phone'].value), 'phone');
+    // optional email (only on pages that have the field): empty is fine, anything typed must look like an address
+    var email = f['email'] ? f['email'].value.replace(/\s+/g, '') : '';
+    if (f['email']) check('Email', email === '' || /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email), 'email');
     check('F3', f[F3].value.trim() !== '', F3);
     check('F4', f[F4].value.trim() !== '', F4);
     check('Consent', f['consent'].checked, 'consent');
@@ -513,6 +516,7 @@ a{color:#1b3563}a:hover{color:#0d152a}
     data[F3] = f[F3].value.trim();
     data[F4] = f[F4].value.trim();
     if (f['best_time']) data.best_time = f['best_time'].value || '';
+    if (email) data.email = email;
     // the same phone on this page keeps the same lead_id
     var key = PAGE + '|' + data.country_code + data.phone;
     var ids = jget(LS, P + 'ids', {});

@@ -15,6 +15,7 @@ const PAGES: Record<string, { tab: string; fields: [string, string][] }> = {
   "mba-saudi": { tab: "طلبات · mba-saudi", fields: [["المسمى الوظيفي", "job_title"], ["سنوات الخبرة", "experience_years"]] },
 };
 const ID_HEAD = "رقم الطلب";
+const EMAIL_HEAD = "الإيميل";
 const STATUS_HEAD = "الحالة";
 
 export type Lead = Record<string, string | number | boolean | null>;
@@ -93,6 +94,13 @@ const clean = (v: unknown, max = 200) =>
 const text = (v: string) => (v === "" ? "" : "'" + v);
 const hostOf = (u: unknown) => (String(u ?? "").match(/^[a-z]+:\/\/([^/:?#]+)/i)?.[1] ?? "").replace(/^www\./, "");
 
+// 0 -> A, 25 -> Z, 26 -> AA
+function letterOf(i: number) {
+  let s = "";
+  i++;
+  while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); }
+  return s;
+}
 function waDigits(cc: string, phone: string) {
   const c = cc.replace(/\D/g, "");
   const p = phone.replace(/^0+/, "");
@@ -118,7 +126,7 @@ export async function writeLead(lead: Lead, spreadsheetId?: string | null): Prom
   if (!id) throw new SheetError("no sheet id (secret CEO_HEALTH_SHEET_ID or ceo_health_settings.sheet_id)");
   const conf = PAGES[String(lead.page)];
   if (!conf) throw new SheetError(`no sheet tab for page ${lead.page}`);
-  const head = ["التاريخ والوقت", "الاسم", "الموبايل", "واتساب", ...conf.fields.map((f) => f[0]),
+  const head = ["التاريخ والوقت", "الاسم", "الموبايل", EMAIL_HEAD, "واتساب", ...conf.fields.map((f) => f[0]),
     "جه منين", "الحملة", "الإعلان", ID_HEAD, STATUS_HEAD, "المسؤول", "ملاحظات"];
 
   // 1) the tab (created with the header on the first lead, like the Apps Script did)
@@ -146,13 +154,20 @@ export async function writeLead(lead: Lead, spreadsheetId?: string | null): Prom
   // 2) where the columns are in this tab (an older tab may have its own order)
   const got = await api(`${id}/values/${encodeURIComponent(q(conf.tab) + "!1:1")}`);
   const header = ((got.values as string[][]) ?? [[]])[0] ?? [];
+  // A tab made before the email field gets «الإيميل» as a new last column (nothing moves).
+  if (header.length && !header.includes(EMAIL_HEAD)) {
+    const at = letterOf(header.length);
+    await api(`${id}/values/${encodeURIComponent(`${q(conf.tab)}!${at}1`)}?valueInputOption=RAW`, {
+      method: "PUT", body: JSON.stringify({ values: [[EMAIL_HEAD]] }),
+    });
+    header.push(EMAIL_HEAD);
+  }
   const col = (h: string) => header.indexOf(h);
   const idCol = col(ID_HEAD);
   if (idCol < 0) throw new SheetError(`tab «${conf.tab}» has no «${ID_HEAD}» column in row 1`);
 
   // 3) never the same lead twice
-  const letter = (i: number) => { let s = ""; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
-  const L = letter(idCol);
+  const L = letterOf(idCol);
   const ids = await api(`${id}/values/${encodeURIComponent(`${q(conf.tab)}!${L}2:${L}`)}`);
   const leadId = String(lead.lead_id);
   if (((ids.values as string[][]) ?? []).some((r) => r[0] === leadId)) return "duplicate";
@@ -164,6 +179,7 @@ export async function writeLead(lead: Lead, spreadsheetId?: string | null): Prom
     "التاريخ والوقت": text(cairoNow()),
     "الاسم": text(clean(lead.name, 120)),
     "الموبايل": text(prettyPhone(cc, phone)),
+    [EMAIL_HEAD]: text(clean(lead.email, 200)),
     "واتساب": `=HYPERLINK("https://wa.me/${waDigits(cc, phone)}","فتح واتساب")`,
     "جه منين": text(clean(lead.utm_source, 100) || hostOf(lead.page_referrer) || "direct"),
     "الحملة": text(clean(lead.utm_campaign, 150)),

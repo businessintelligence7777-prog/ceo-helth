@@ -5,6 +5,7 @@
 // - upsert on lead_id with ignoreDuplicates: the same lead twice = 200, nothing written the second time
 // - 400 when name or phone is missing
 // Page-specific fields: specialty, current_position, best_time (healthcare); job_title, experience_years (saudi).
+// Optional on every page: email.
 // - then, after the reply, writes the lead to the sales Google Sheet (sheet.ts, Google service
 //   account). One writer per lead (sheet_claimed_at), never twice (sheet_written_at); a failure is
 //   kept in sheet_error and retried when the same lead arrives again.
@@ -44,6 +45,11 @@ function txt(v: unknown, max = 300): string | null {
   const s = typeof v === "object" ? JSON.stringify(v) : String(v);
   const t = s.replace(/[\u0000-\u001f\u007f]/g, " ").trim();
   return t ? t.slice(0, max) : null;
+}
+// Optional email: lowercased, kept only when it looks like an address (anything else -> null).
+function emailOf(v: unknown): string | null {
+  const t = txt(v, 200)?.toLowerCase().replace(/\s+/g, "") ?? null;
+  return t && /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(t) ? t : null;
 }
 function int(v: unknown): number | null {
   if (v === undefined || v === null || v === "") return null;
@@ -113,6 +119,7 @@ Deno.serve(async (req) => {
     page: txt(b.page, 100) ?? "unknown",
     name,
     phone,
+    email: emailOf(b.email),
     country_code: txt(b.country_code, 8),
     specialty: txt(b.specialty, 100),
     current_position: txt(b.current_position, 150),
@@ -155,7 +162,7 @@ Deno.serve(async (req) => {
 });
 
 const SHEET_COLS =
-  "lead_id, page, name, phone, country_code, specialty, current_position, job_title, best_time, experience_years, utm_source, utm_campaign, utm_content, page_referrer";
+  "lead_id, page, name, phone, email, country_code, specialty, current_position, job_title, best_time, experience_years, utm_source, utm_campaign, utm_content, page_referrer";
 
 async function syncSheet(leadId: string) {
   const stale = new Date(Date.now() - 2 * 60_000).toISOString();
