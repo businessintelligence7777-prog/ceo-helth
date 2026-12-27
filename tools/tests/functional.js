@@ -42,6 +42,7 @@ const stub = () => {
   // 3. valid submit
   await page.fill('#name', 'اختبار QA');
   await page.fill('#phone', '0500000001');
+  if (await page.$('#email')) await page.fill('#email', 'qa1@example.com');
   await page.selectOption('#f3', 'طبيب');
   await page.fill('#f4', 'رئيس قسم');
   await page.check('input[name=best_time][value=evening]');
@@ -64,6 +65,7 @@ const stub = () => {
   await page.goto(url + q, { waitUntil: 'networkidle' });
   await page.fill('#name', 'اختبار QA');
   await page.fill('#phone', '500000001');
+  if (await page.$('#email')) await page.fill('#email', 'qa1@example.com');
   await page.selectOption('#f3', 'طبيب');
   await page.fill('#f4', 'رئيس قسم');
   await page.check('input[name=consent]');
@@ -79,6 +81,7 @@ const stub = () => {
   await ctx.setOffline(true);
   await page.fill('#name', 'اختبار أوفلاين');
   await page.fill('#phone', '500000002');
+  if (await page.$('#email')) await page.fill('#email', 'qa2@example.com');
   await page.selectOption('#f3', 'صيدلي');
   await page.fill('#f4', 'مدير صيدلية');
   await page.check('input[name=consent]');
