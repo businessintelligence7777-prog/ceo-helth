@@ -16,8 +16,9 @@ changes are applied (each one is checked, so a changed source fails loudly):
   - fonts and logo copied from assets-web/ into the page's assets/
   - the page script replaced by tools/templates/runtime.js (same validation,
     messages and thank-you state; adds lead delivery and tracking)
-  - a page with "thank_you" in config also gets <page>/thank-you/index.html (copied
-    as is); its form opens that page after a successful send
+  - a page with "thank_you" in config also gets that file copied as is next to it, named
+    "thank_you_file" (thankyou-healthcare.html, as on IG's site); its form opens it after
+    a successful send
 Run: python3 tools/build.py
 """
 import json
@@ -181,7 +182,7 @@ def build(name, page, cfg):
         .replace("__SHEET_URL__", cfg.get("sheet_url", "").strip())
         .replace("__F3__", page["f3"])
         .replace("__F4__", page["f4"])
-        .replace("__THANKS_URL__", "thank-you/" if page.get("thank_you") else "")
+        .replace("__THANKS_URL__", page.get("thank_you_file", "") if page.get("thank_you") else "")
     )
     html = html[:start] + "<script>\n" + js.rstrip("\n") + "\n" + html[end:]
 
@@ -215,10 +216,10 @@ def build(name, page, cfg):
     with open(out, "w", encoding="utf-8") as f:
         f.write(html)
     print(f"built {page['out']} ({len(html.encode('utf-8'))} bytes)")
-    # optional thank-you page: the form goes there after a successful send (<page>/thank-you/)
+    # optional thank-you page, next to the page (same name as on IG's site, so uploads match it);
+    # the form goes there after a successful send
     if page.get("thank_you"):
-        ty = os.path.join(os.path.dirname(out), "thank-you", "index.html")
-        os.makedirs(os.path.dirname(ty), exist_ok=True)
+        ty = os.path.join(os.path.dirname(out), page["thank_you_file"])
         shutil.copyfile(os.path.join(ROOT, page["thank_you"]), ty)
         print(f"built {os.path.relpath(ty, ROOT)}")
 

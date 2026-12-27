@@ -11,7 +11,7 @@
   // Google Sheet for sales: Apps Script Web app URL. Empty = the sheet is skipped.
   var SHEET_URL = '__SHEET_URL__';
   var F3 = '__F3__', F4 = '__F4__';
-  // Thank-you page, relative to this page's folder ('thank-you/'). Empty = the thank-you stays on this page.
+  // Thank-you page, a file in this page's folder ('thankyou-healthcare.html'). Empty = the thank-you stays on this page.
   var THANKS_URL = '__THANKS_URL__';
 
   // Every key is per page, so pages on the same domain never share or mix stored data.

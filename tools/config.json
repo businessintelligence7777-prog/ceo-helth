@@ -20,6 +20,7 @@
       "source": "drafts/healthcare.html",
       "out": "site/ar/healthcare/index.html",
       "thank_you": "drafts/healthcare-thank-you.html",
+      "thank_you_file": "thankyou-healthcare.html",
       "f3": "specialty",
       "f4": "current_position",
       "sections": [

@@ -115,8 +115,8 @@ const stub = () => {
   const ctx7 = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const p7 = await ctx7.newPage();
   await p7.goto(url + q, { waitUntil: 'networkidle' });
-  const hasTy = await p7.evaluate(() => /var THANKS_URL = 'thank-you\/'/.test(document.documentElement.innerHTML));
-  if (hasTy) {
+  const tyFile = await p7.evaluate(() => (document.documentElement.innerHTML.match(/var THANKS_URL = '([^']*)'/) || [])[1] || '');
+  if (tyFile) {
     await p7.fill('#name', 'اختبار صفحة الشكر');
     await p7.fill('#phone', '500000003');
     if (await p7.$('#email')) await p7.fill('#email', 'qa3@example.com');
@@ -126,10 +126,10 @@ const stub = () => {
     const posted = p7.waitForRequest((r) => r.method() === 'POST' && r.url().includes('/ceo-health-lead'));
     await p7.click('#lead-form button[type=submit]');
     ty = JSON.parse((await posted).postData()).lead_id;
-    await p7.waitForURL(/\/thank-you\/$/, { timeout: 15000 });
+    await p7.waitForURL((u) => u.pathname.endsWith('/' + tyFile), { timeout: 15000 });
     log('7 thank-you page url', new URL(p7.url()).pathname + new URL(p7.url()).search);
     log('7 thank-you heading', await p7.textContent('h1'));
-    log('7 back link works', (await p7.$eval('a[href="../"]', (a) => a.href)).replace(/^https?:\/\/[^/]+/, ''));
+    log('7 back link', await p7.$eval('main a', (a) => a.getAttribute('href')));
   } else log('7 thank-you page', 'none on this page (stays on the page)');
   await ctx7.close();
 
