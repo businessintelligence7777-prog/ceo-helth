@@ -11,6 +11,8 @@
   // Google Sheet for sales: Apps Script Web app URL. Empty = the sheet is skipped.
   var SHEET_URL = '__SHEET_URL__';
   var F3 = '__F3__', F4 = '__F4__';
+  // Thank-you page, relative to this page's folder ('thank-you/'). Empty = the thank-you stays on this page.
+  var THANKS_URL = '__THANKS_URL__';
 
   // Every key is per page, so pages on the same domain never share or mix stored data.
   var P = 'su_' + PAGE + '_';
@@ -301,6 +303,25 @@
     document.querySelectorAll('[data-when="open"]').forEach(function (el) { el.hidden = true; });
     document.querySelectorAll('[data-when="sent"]').forEach(function (el) { el.hidden = false; });
     var card = document.getElementById('lead'); if (card && card.scrollIntoView) card.scrollIntoView({ block: 'center' });
+    goThanks(leadId);
+  }
+  // Opens the thank-you page once the lead is saved. GTM (if loaded) hears 'generate_lead' first;
+  // the page opens when GTM is done or after 1 s at most. No lead data goes in the URL.
+  // window.SU_NO_REDIRECT (set by the tests only) keeps the visitor on this page.
+  var leaving = false;
+  function goThanks(leadId) {
+    if (!THANKS_URL || leaving || window.SU_NO_REDIRECT) return;
+    leaving = true;
+    // this page's folder: /healthcare/ for /healthcare/, /healthcare/index.html and /healthcare
+    var path = location.pathname, last = path.slice(path.lastIndexOf('/') + 1);
+    var dir = last === '' ? path : /\.[a-z0-9]+$/i.test(last) ? path.slice(0, path.length - last.length) : path + '/';
+    var go = function () { if (go.done) return; go.done = true; location.href = dir + THANKS_URL; };
+    try {
+      if (window.dataLayer && window.dataLayer.push) {
+        window.dataLayer.push({ event: 'generate_lead', lead_page: PAGE, lead_id: leadId, eventCallback: go, eventTimeout: 900 });
+      }
+    } catch (e) {}
+    setTimeout(go, 1000);
   }
 
   // Background retries: every 15 s (8 rounds), when the connection comes back, and on the next visit.

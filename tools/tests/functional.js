@@ -5,6 +5,7 @@ const url = process.argv[2];
 const KEY = 'su_' + url.replace(/\/+$/, '').split('/').pop() + '_pending'; // e.g. su_healthcare_pending
 const log = (k, v) => console.log(k.padEnd(44), typeof v === 'string' ? v : JSON.stringify(v));
 const stub = () => {
+  window.SU_NO_REDIRECT = true; // steps 1-6 stay on the page; step 7 checks the thank-you page
   window.__calls = [];
   window.fbq = function () { window.__calls.push(['fbq'].concat([].slice.call(arguments))); };
   window.snaptr = function () { window.__calls.push(['snaptr'].concat([].slice.call(arguments))); };
@@ -108,6 +109,30 @@ const stub = () => {
   log('6 tab stops', stops);
   await page.close(); // pagehide -> beacon
   await new Promise((r) => setTimeout(r, 2500));
+
+  // 7. thank-you page (only on pages that have one): opens after a successful send, no lead data in its URL
+  let ty = null;
+  const ctx7 = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const p7 = await ctx7.newPage();
+  await p7.goto(url + q, { waitUntil: 'networkidle' });
+  const hasTy = await p7.evaluate(() => /var THANKS_URL = 'thank-you\/'/.test(document.documentElement.innerHTML));
+  if (hasTy) {
+    await p7.fill('#name', 'اختبار صفحة الشكر');
+    await p7.fill('#phone', '500000003');
+    if (await p7.$('#email')) await p7.fill('#email', 'qa3@example.com');
+    await p7.selectOption('#f3', 'تمريض');
+    await p7.fill('#f4', 'ممرض');
+    await p7.check('input[name=consent]');
+    const posted = p7.waitForRequest((r) => r.method() === 'POST' && r.url().includes('/ceo-health-lead'));
+    await p7.click('#lead-form button[type=submit]');
+    ty = JSON.parse((await posted).postData()).lead_id;
+    await p7.waitForURL(/\/thank-you\/$/, { timeout: 15000 });
+    log('7 thank-you page url', new URL(p7.url()).pathname + new URL(p7.url()).search);
+    log('7 thank-you heading', await p7.textContent('h1'));
+    log('7 back link works', (await p7.$eval('a[href="../"]', (a) => a.href)).replace(/^https?:\/\/[^/]+/, ''));
+  } else log('7 thank-you page', 'none on this page (stays on the page)');
+  await ctx7.close();
+
   await browser.close();
-  console.log('lead_ids', JSON.stringify([body.lead_id, kept[0]]));
+  console.log('lead_ids', JSON.stringify([body.lead_id, kept[0]].concat(ty ? [ty] : [])));
 })().catch((e) => { console.error(e); process.exit(1); });
